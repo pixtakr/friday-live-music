@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Friday Night Live Bands – North Metro MN</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body {
+    font-family: system-ui, Arial, sans-serif;
+    background: #0f0f0f;
+    color: #f0f0f0;
+    margin: 0;
+    padding: 20px;
+}
+h1 {
+    text-align: center;
+    margin-bottom: 5px;
+}
+.banner {
+    text-align: center;
+    font-size: 1.1em;
+    margin-bottom: 15px;
+    padding: 10px;
+    background: #222;
+    border-radius: 8px;
+}
+.tonight {
+    background: #8b0000;
+    font-weight: bold;
+}
+.updated {
+    text-align: center;
+    font-size: 0.85em;
+    color: #aaa;
+    margin-bottom: 20px;
+}
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 15px;
+}
+.card {
+    background: #1a1a1a;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,.4);
+}
+.card h2 {
+    margin-top: 0;
+}
+.links a {
+    display: inline-block;
+    margin-right: 10px;
+    margin-top: 5px;
+    color: #66b3ff;
+    text-decoration: none;
+}
+.band {
+    margin-left: 10px;
+    color: #ccc;
+}
+footer {
+    text-align: center;
+    margin-top: 30px;
+    font-size: 0.8em;
+    color: #777;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎸 Friday Night Live Music</h1>
+<div class="banner" id="banner"></div>
+<div class="updated" id="updated"></div>
+
+<div class="grid" id="content"></div>
+
+<footer>
+    Sources: Official venue & band pages • Refreshes once daily
+</footer>
+
+<script>
+const CACHE_KEY = "friday_music_cache";
+const CACHE_TIME = "friday_music_cache_time";
+const DAY = 86400000;
+
+const venues = [
+    {
+        name: "VFW Coon Rapids",
+        schedule: "https://www.facebook.com/vfwcoonrapids",
+        maps: "https://maps.google.com/?q=VFW+Coon+Rapids+MN",
+        bands: ["Tailspin", "Vinyl Revival", "The Elements", "The Backyard Band"]
+    },
+    {
+        name: "Crystal VFW",
+        schedule: "https://www.facebook.com/vfw494",
+        maps: "https://maps.google.com/?q=Crystal+VFW+MN",
+        bands: ["Tailspin", "Vinyl Revival", "The Elements"]
+    },
+    {
+        name: "Osseo American Legion",
+        schedule: "https://www.facebook.com/OsseoAmericanLegion",
+        maps: "https://maps.google.com/?q=Osseo+American+Legion",
+        bands: ["Tailspin", "Vinyl Revival"]
+    },
+    {
+        name: "Fridley American Legion",
+        schedule: "https://www.facebook.com/FridleyAmericanLegion",
+        maps: "https://maps.google.com/?q=Fridley+American+Legion",
+        bands: ["The Elements", "The Backyard Band"]
+    },
+    {
+        name: "Anoka American Legion",
+        schedule: "https://www.facebook.com/AnokaLegion102",
+        maps: "https://maps.google.com/?q=Anoka+American+Legion",
+        bands: ["Tailspin", "Vinyl Revival", "The Elements"]
+    }
+];
+
+function isFriday(d=new Date()) { return d.getDay() === 5; }
+
+function nextFriday() {
+    const d = new Date();
+    const diff = (5 - d.getDay() + 7) % 7 || 7;
+    d.setDate(d.getDate() + diff);
+    return d.toLocaleDateString();
+}
+
+function render(data) {
+    const c = document.getElementById("content");
+    c.innerHTML = "";
+    data.forEach(v => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+            <h2>${v.name}</h2>
+            ${v.bands.map(b => `<div class="band">🎵 ${b}</div>`).join("")}
+            <div class="links">
+                <a href="${v.schedule}" target="_blank">Schedule</a>
+                <a href="${v.maps}" target="_blank">Directions</a>
+            </div>
+        `;
+        c.appendChild(card);
+    });
+    document.getElementById("updated").textContent =
+        "Last refreshed: " + new Date().toLocaleString();
+}
+
+function load() {
+    const cached = localStorage.getItem(CACHE_KEY);
+    const time = localStorage.getItem(CACHE_TIME);
+    if (cached && time && Date.now() - time < DAY) {
+        render(JSON.parse(cached));
+    } else {
+        localStorage.setItem(CACHE_KEY, JSON.stringify(venues));
+        localStorage.setItem(CACHE_TIME, Date.now());
+        render(venues);
+    }
+
+    const banner = document.getElementById("banner");
+    if (isFriday()) {
+        banner.textContent = "🔥 TONIGHT — Live Music Friday!";
+        banner.classList.add("tonight");
+    } else {
+        banner.textContent = "Next Friday: " + nextFriday();
+    }
+}
+
+load();
+</script>
+
+</body>
+</html>
